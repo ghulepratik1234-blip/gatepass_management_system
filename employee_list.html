@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-8">
+                <h4><i class="fas fa-list"></i> Employee List</h4>
+            </div>
+            <div class="col-md-4">
+                <input type="text" id="searchEmployee" class="form-control" placeholder="Search by name, code, department..." onkeyup="searchEmployee()">
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped" id="employeeTable">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Gender</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Category</th>
+                        <th>Designation</th>
+                        <th>WeekOff</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr class="employee-row">
+                        <td>{{ emp.code }}</td>
+                        <td class="search-name">{{ emp.first_name }} {{ emp.middle_name or '' }} {{ emp.last_name or '' }}</td>
+                        <td><span class="badge bg-{{ 'success' if emp.status=='Active' else 'secondary' }}">{{ emp.status }}</span></td>
+                        <td>{{ emp.gender }}</td>
+                        <td class="search-dept">{{ emp.department }}</td>
+                        <td>{{ emp.location }}</td>
+                        <td>{{ emp.category }}</td>
+                        <td>{{ emp.designation }}</td>
+                        <td>{{ emp.week_off }}</td>
+<td>
+                            <a href="{{ url_for('employee_detail', emp_id=emp.id) }}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i> View</a>
+                            <a href="{{ url_for('employee_edit', emp_id=emp.id) }}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <a href="{{ url_for('employee_master') }}" class="btn btn-primary">Create New</a>
+    </div>
+</div>
+
+<script>
+function searchEmployee() {
+    var input, filter, table, tr, td, i, j, txtValue;
+    input = document.getElementById("searchEmployee");
+    filter = input.value.toUpperCase();
+    table = document.getElementById("employeeTable");
+    tr = table.getElementsByTagName("tr");
+
+    for (i = 1; i < tr.length; i++) {
+        tr[i].style.display = "none";
+        td = tr[i].getElementsByTagName("td");
+        for (j = 0; j < td.length; j++) {
+            if (td[j]) {
+                txtValue = td[j].textContent || td[j].innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                    break;
+                }
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
+

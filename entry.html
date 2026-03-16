@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-plus-circle"></i> New Gatepass Entry</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="emp_id" class="form-label">Select Employee</label>
+                    <select class="form-select" id="emp_id" name="emp_id" required>
+                        <option value="">Choose...</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }} ({{ emp.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="type" class="form-label">Gatepass Type</label><br>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="type" id="official" value="Official" checked>
+                        <label class="form-check-label" for="official">Official</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="type" id="private" value="Private">
+                        <label class="form-check-label" for="private">Private</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="from_location" class="form-label">From Location</label>
+                    <input type="text" class="form-control" id="from_location" name="from_location" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="to_location" class="form-label">To Location</label>
+                    <input type="text" class="form-control" id="to_location" name="to_location" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="from_dept" class="form-label">From Department</label>
+                    <input type="text" class="form-control" id="from_dept" name="from_dept" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="to_dept" class="form-label">To Department</label>
+                    <input type="text" class="form-control" id="to_dept" name="to_dept" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="reason" class="form-label">Reason</label>
+                <textarea class="form-control" id="reason" name="reason" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="out_time" class="form-label">Out Date & Time</label>
+                <input type="datetime-local" class="form-control" id="out_time" name="out_time" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Gatepass</button>
+            <a href="{{ url_for('gatepass_inout') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

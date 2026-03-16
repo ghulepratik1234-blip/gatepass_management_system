@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-check-circle"></i> Post Gatepass</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label for="gp_no" class="form-label">Select Gatepass No.</label>
+                <select class="form-select" id="gp_no" name="gp_no" required>
+                    <option value="">Choose...</option>
+                    {% for gp in pending %}
+                    <option value="{{ gp.gp_no }}">{{ gp.gp_no }} - {{ gp.emp_name }} ({{ gp.type }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div id="gpDetails" style="display:none;" class="mb-3 p-3 border rounded">
+                <!-- will be filled by JS if needed, but we keep full form as per screenshot -->
+                <p>Fetch details via AJAX or just let user fill again? We'll let user fill for simplicity.</p>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="type" class="form-label">Type</label><br>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="type" id="official" value="Official" checked>
+                        <label class="form-check-label" for="official">Official</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="type" id="private" value="Private">
+                        <label class="form-check-label" for="private">Private</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="from_location" class="form-label">From Location</label>
+                    <input type="text" class="form-control" id="from_location" name="from_location" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="to_location" class="form-label">To Location</label>
+                    <input type="text" class="form-control" id="to_location" name="to_location" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="from_dept" class="form-label">From Department</label>
+                    <input type="text" class="form-control" id="from_dept" name="from_dept" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="to_dept" class="form-label">To Department</label>
+                    <input type="text" class="form-control" id="to_dept" name="to_dept" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="reason" class="form-label">Reason</label>
+                <textarea class="form-control" id="reason" name="reason" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Post Gatepass</button>
+            <a href="{{ url_for('gatepass_inout') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

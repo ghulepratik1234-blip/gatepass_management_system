@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GatePass Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='images/malpani_logo.png') }}" alt="Malpani" height="40">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    {% if session.get('user_role') in ['admin', 'hr'] %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="gatepassDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-id-card"></i> GatePass
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('gatepass_inout') }}">In/Out</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('gatepass_entry') }}">Entry</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('gatepass_post') }}">Post</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('gatepass_close') }}">Close</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('gatepass_report') }}">Report</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('gatepass_entry') }}"><i class="fas fa-id-card"></i> GatePass</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="travelDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-plane"></i> Travel Req
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('travel_expense', expense_type='travel') }}">Travel Expense</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('travel_expense', expense_type='fuel') }}">Fuel Expense</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('travel_expense', expense_type='food') }}">Food</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('travel_expense', expense_type='stationary') }}">Stationary</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('travel_expense', expense_type='hotel') }}">Hotel Expense</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('travel_expense', expense_type='medical') }}">Medical Expense</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_expenses') }}"><i class="fas fa-history"></i> My Expenses</a></li>
+                        </ul>
+                    </li>
+                    {% if session.get('user_role') in ['admin', 'hr'] %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="hrDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-users"></i> HR
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('employee_master') }}">Employee Master</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('employee_list') }}">Employee List</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('hr_approval') }}"><i class="fas fa-clipboard-check"></i> HR Approval</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="purchaseDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-shopping-cart"></i> Purchase
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('purchase', category='stationary') }}">Stationary</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('purchase', category='goodwill') }}">Good Will</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('purchase', category='holidays') }}">Holidays</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('purchase', category='material') }}">Material</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('purchase', category='other') }}">Other</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_purchases') }}"><i class="fas fa-history"></i> My Purchases</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="dashboardDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">Profile</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{ session.user_email }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © Malpani Group 2026
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
+

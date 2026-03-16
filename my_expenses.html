@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-8">
+                <h4><i class="fas fa-history"></i> My Expense History</h4>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('export_expenses', format='excel') }}" class="btn btn-success">
+                    <i class="fas fa-file-excel"></i> Export to Excel
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Search -->
+        <div class="mb-3">
+            <input type="text" id="searchExpense" class="form-control" placeholder="Search expenses by name, type..." onkeyup="searchExpense()">
+        </div>
+
+        <ul class="nav nav-tabs" id="expenseTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="travel-tab" data-bs-toggle="tab" data-bs-target="#travel" type="button">Travel</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="fuel-tab" data-bs-toggle="tab" data-bs-target="#fuel" type="button">Fuel</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="food-tab" data-bs-toggle="tab" data-bs-target="#food" type="button">Food</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="stationary-tab" data-bs-toggle="tab" data-bs-target="#stationary" type="button">Stationary</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="hotel-tab" data-bs-toggle="tab" data-bs-target="#hotel" type="button">Hotel</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="medical-tab" data-bs-toggle="tab" data-bs-target="#medical" type="button">Medical</button>
+            </li>
+        </ul>
+
+        <div class="tab-content mt-3" id="expenseTabsContent">
+            <!-- Travel Expenses -->
+            <div class="tab-pane fade show active" id="travel">
+                {% if travel_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="travelTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Travel Mode</th>
+                                <th>Amount (₹)</th>
+                                <th>Status</th>
+                                <th>Rejected Reason</th>
+                                <th>Approved By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in travel_expenses %}
+                            <tr class="expense-row">
+                                <td>{{ expense.id }}</td>
+                                <td class="search-name">{{ expense.emp_name }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.from_location }}</td>
+                                <td>{{ expense.to_location }}</td>
+                                <td>{{ expense.travel_mode }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif expense.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ expense.remarks if expense.status == 'Rejected' and expense.remarks else '-' }}</td>
+                                <td>{{ expense.approved_by or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No travel expenses submitted.</p>
+                {% endif %}
+            </div>
+
+            <!-- Fuel Expenses -->
+            <div class="tab-pane fade" id="fuel">
+                {% if fuel_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="fuelTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Vehicle Type</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>KM</th>
+                                <th>Amount (₹)</th>
+                                <th>Status</th>
+                                <th>Rejected Reason</th>
+                                <th>Approved By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in fuel_expenses %}
+                            <tr class="expense-row">
+                                <td>{{ expense.id }}</td>
+                                <td class="search-name">{{ expense.emp_name }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.vehicle_type }}</td>
+                                <td>{{ expense.from_location }}</td>
+                                <td>{{ expense.to_location }}</td>
+                                <td>{{ expense.km }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif expense.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ expense.remarks if expense.status == 'Rejected' and expense.remarks else '-' }}</td>
+                                <td>{{ expense.approved_by or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No fuel expenses submitted.</p>
+                {% endif %}
+            </div>
+
+            <!-- Food Expenses -->
+            <div class="tab-pane fade" id="food">
+                {% if food_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="foodTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Location</th>
+                                <th>Meal Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Status</th>
+                                <th>Approved By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in food_expenses %}
+                            <tr class="expense-row">
+                                <td>{{ expense.id }}</td>
+                                <td class="search-name">{{ expense.emp_name }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.location }}</td>
+                                <td>{{ expense.meal_type }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif expense.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ expense.approved_by or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No food expenses submitted.</p>
+                {% endif %}
+            </div>
+
+            <!-- Stationary Expenses -->
+            <div class="tab-pane fade" id="stationary">
+                {% if stationary_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="stationaryTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Item Category</th>
+                                <th>Items</th>
+                                <th>Amount (₹)</th>
+                                <th>Status</th>
+                                <th>Approved By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in stationary_expenses %}
+                            <tr class="expense-row">
+                                <td>{{ expense.id }}</td>
+                                <td class="search-name">{{ expense.emp_name }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.item_category }}</td>
+                                <td>{{ expense.items }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif expense.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ expense.approved_by or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No stationary expenses submitted.</p>
+                {% endif %}
+            </div>
+
+            <!-- Hotel Expenses -->
+            <div class="tab-pane fade" id="hotel">
+                {% if hotel_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="hotelTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Hotel Name</th>
+                                <th>Location</th>
+                                <th>Room Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Status</th>
+                                <th>Approved By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in hotel_expenses %}
+                            <tr class="expense-row">
+                                <td>{{ expense.id }}</td>
+                                <td class="search-name">{{ expense.emp_name }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.hotel_name }}</td>
+                                <td>{{ expense.location }}</td>
+                                <td>{{ expense.room_type }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif expense.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ expense.approved_by or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No hotel expenses submitted.</p>
+                {% endif %}
+            </div>
+
+            <!-- Medical Expenses -->
+            <div class="tab-pane fade" id="medical">
+                {% if medical_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="medicalTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Location</th>
+                                <th>Expense Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Status</th>
+                                <th>Approved By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in medical_expenses %}
+                            <tr class="expense-row">
+                                <td>{{ expense.id }}</td>
+                                <td class="search-name">{{ expense.emp_name }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.location }}</td>
+                                <td>{{ expense.expense_type }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif expense.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ expense.approved_by or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No medical expenses submitted.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function searchExpense() {
+    var input, filter, table, tr, td, i, j, txtValue;
+    input = document.getElementById("searchExpense");
+    filter = input.value.toUpperCase();
+    
+    // Search in all tables
+    var tables = ['travelTable', 'fuelTable', 'foodTable', 'stationaryTable', 'hotelTable', 'medicalTable'];
+    
+    tables.forEach(function(tableId) {
+        var table = document.getElementById(tableId);
+        if (table) {
+            tr = table.getElementsByTagName("tr");
+            for (i = 1; i < tr.length; i++) {
+                tr[i].style.display = "none";
+                td = tr[i].getElementsByTagName("td");
+                for (j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            tr[i].style.display = "";
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
+

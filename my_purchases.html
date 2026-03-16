@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-8">
+                <h4><i class="fas fa-shopping-cart"></i> My Purchase History</h4>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('export_purchases') }}" class="btn btn-success">
+                    <i class="fas fa-file-excel"></i> Export to Excel
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Search -->
+        <div class="mb-3">
+            <input type="text" id="searchPurchase" class="form-control" placeholder="Search purchases by name, category, shop..." onkeyup="searchPurchase()">
+        </div>
+
+        {% if purchases %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" id="purchaseTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Shop Name</th>
+                        <th>Amount (₹)</th>
+                        <th>Status</th>
+                        <th>Rejected Reason</th>
+                        <th>Approved By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purch in purchases %}
+                    <tr class="purchase-row">
+                        <td>{{ purch.id }}</td>
+                        <td class="search-category">{{ purch.category }}</td>
+                        <td class="search-name">{{ purch.emp_name }}</td>
+                        <td>{{ purch.department }}</td>
+                        <td>{{ purch.date.strftime('%d-%m-%Y') if purch.date else '-' }}</td>
+                        <td>{{ purch.shop_name }}</td>
+                        <td>{{ purch.amount }}</td>
+                        <td>
+                            {% if purch.status == 'Pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                            {% elif purch.status == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                            {% else %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ purch.remarks if purch.status == 'Rejected' and purch.remarks else '-' }}</td>
+                        <td>{{ purch.approved_by or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <p>No purchases submitted yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function searchPurchase() {
+    var input, filter, table, tr, td, i, j, txtValue;
+    input = document.getElementById("searchPurchase");
+    filter = input.value.toUpperCase();
+    table = document.getElementById("purchaseTable");
+    tr = table.getElementsByTagName("tr");
+
+    for (i = 1; i < tr.length; i++) {
+        tr[i].style.display = "none";
+        td = tr[i].getElementsByTagName("td");
+        for (j = 0; j < td.length; j++) {
+            if (td[j]) {
+                txtValue = td[j].textContent || td[j].innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                    break;
+                }
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
+

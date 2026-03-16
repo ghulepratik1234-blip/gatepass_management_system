@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-chart-bar"></i> Gatepass Report</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-3">
+                <label for="from_date" class="form-label">From Date</label>
+                <input type="date" class="form-control" id="from_date" name="from_date" required>
+            </div>
+            <div class="col-md-3">
+                <label for="to_date" class="form-label">To Date</label>
+                <input type="date" class="form-control" id="to_date" name="to_date" required>
+            </div>
+            <div class="col-md-3">
+                <label for="emp_name" class="form-label">Employee Name (contains)</label>
+                <input type="text" class="form-control" id="emp_name" name="emp_name">
+            </div>
+            <div class="col-md-3">
+                <label for="type" class="form-label">Gatepass Type</label>
+                <select class="form-select" id="type" name="type">
+                    <option value="">All</option>
+                    <option value="Official">Official</option>
+                    <option value="Private">Private</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Refresh Data</button>
+                <button type="submit" name="export" value="1" class="btn btn-success">Export to CSV</button>
+            </div>
+        </form>
+
+        {% if results is not none %}
+        <hr>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Current Date</th>
+                        <th>GP No</th>
+                        <th>Employee</th>
+                        <th>Type</th>
+                        <th>Out Time</th>
+                        <th>In Time</th>
+                        <th>Location</th>
+                        <th>Total Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for gp in results %}
+                    <tr>
+                        <td>{{ gp.created_at.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ gp.gp_no }}</td>
+                        <td>{{ gp.emp_name }}</td>
+                        <td>{{ gp.type }}</td>
+                        <td>{{ gp.out_time.strftime('%H:%M') if gp.out_time }}</td>
+                        <td>{{ gp.in_time.strftime('%H:%M') if gp.in_time }}</td>
+                        <td>{{ gp.from_location }}</td>
+                        <td>
+                            {% if gp.out_time and gp.in_time %}
+                                {{ (gp.in_time - gp.out_time) }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

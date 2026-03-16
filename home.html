@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Employees</h6>
+                            <h2 class="mb-0">{{ total_employees }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-users fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('employee_list') }}" class="text-white text-decoration-none small">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Pending Approvals</h6>
+                            <h2 class="mb-0">{{ pending_count }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-clock fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('hr_approval') }}" class="text-dark text-decoration-none small">Review Now <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Approved This Month</h6>
+                            <h2 class="mb-0">{{ approved_count }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <span class="text-white small">Expenses & Purchases</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Gatepasses</h6>
+                            <h2 class="mb-0">{{ total_gatepasses }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-id-card fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('gatepass_inout') }}" class="text-white text-decoration-none small">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 col-6 mb-2">
+                            <a href="{{ url_for('gatepass_entry') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-plus-circle"></i><br>New Gatepass
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <a href="{{ url_for('travel_expense', expense_type='fuel') }}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-gas-pump"></i><br>Fuel Expense
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <a href="{{ url_for('travel_expense', expense_type='food') }}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-utensils"></i><br>Food Expense
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <a href="{{ url_for('purchase', category='material') }}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-shopping-cart"></i><br>New Purchase
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <a href="{{ url_for('employee_master') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-user-plus"></i><br>Add Employee
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <a href="{{ url_for('hr_approval') }}" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-clipboard-check"></i><br>HR Approval
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> Recent Gatepasses</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_gatepasses %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>GP No</th>
+                                    <th>Employee</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for gp in recent_gatepasses %}
+                                <tr>
+                                    <td>{{ gp.gp_no }}</td>
+                                    <td>{{ gp.emp_name }}</td>
+                                    <td>{{ gp.type }}</td>
+                                    <td>
+                                        {% if gp.posting_status == 'Pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% elif gp.posting_status == 'Posted' %}
+                                        <span class="badge bg-success">Posted</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Closed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No recent gatepasses</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5><i class="fas fa-plane"></i> Recent Expenses</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_expenses %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Employee</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exp in recent_expenses %}
+                                <tr>
+                                    <td>{{ exp.type }}</td>
+                                    <td>{{ exp.emp_name }}</td>
+                                    <td>₹{{ exp.amount }}</td>
+                                    <td>
+                                        {% if exp.status == 'Pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% elif exp.status == 'Approved' %}
+                                        <span class="badge bg-success">Approved</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No recent expenses</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

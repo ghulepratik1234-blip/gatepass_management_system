@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Reject Reason Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="rejectModalLabel">Reject Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Please provide a reason for rejection:</p>
+                <form id="rejectForm" method="POST">
+                    <div class="mb-3">
+                        <label for="rejectReason" class="form-label">Rejection Reason</label>
+                        <textarea class="form-control" id="rejectReason" name="remarks" rows="3" placeholder="Enter reason for rejection..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">This reason will be visible to the employee.</small>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-warning">
+        <h4><i class="fas fa-clipboard-check"></i> HR Approval Dashboard</h4>
+    </div>
+    <div class="card-body">
+        <!-- Quick Stats -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ travel_expenses|length }}</h3>
+                        <small>Travel</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ fuel_expenses|length }}</h3>
+                        <small>Fuel</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ food_expenses|length }}</h3>
+                        <small>Food</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-secondary text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stationary_expenses|length }}</h3>
+                        <small>Stationary</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-dark text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ hotel_expenses|length }}</h3>
+                        <small>Hotel</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card bg-danger text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ purchases|length }}</h3>
+                        <small>Purchase</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if travel_expenses or fuel_expenses or food_expenses or stationary_expenses or hotel_expenses or medical_expenses or purchases %}
+        <ul class="nav nav-tabs" id="approvalTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="travel-tab" data-bs-toggle="tab" data-bs-target="#travel" type="button">Travel Expenses ({{ travel_expenses|length }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="fuel-tab" data-bs-toggle="tab" data-bs-target="#fuel" type="button">Fuel Expenses ({{ fuel_expenses|length }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="food-tab" data-bs-toggle="tab" data-bs-target="#food" type="button">Food Expenses ({{ food_expenses|length }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="stationary-tab" data-bs-toggle="tab" data-bs-target="#stationary" type="button">Stationary ({{ stationary_expenses|length }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="hotel-tab" data-bs-toggle="tab" data-bs-target="#hotel" type="button">Hotel ({{ hotel_expenses|length }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="medical-tab" data-bs-toggle="tab" data-bs-target="#medical" type="button">Medical ({{ medical_expenses|length }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="purchase-tab" data-bs-toggle="tab" data-bs-target="#purchase" type="button">Purchases ({{ purchases|length }})</button>
+            </li>
+        </ul>
+
+        <div class="tab-content mt-3" id="approvalTabsContent">
+            <!-- Travel Expenses -->
+            <div class="tab-pane fade show active" id="travel">
+                {% if travel_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="travelTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Travel Mode</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in travel_expenses %}
+                            <tr>
+                                <td>{{ expense.id }}</td>
+                                <td>{{ expense.emp_name }}</td>
+                                <td>{{ expense.department }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.from_location }}</td>
+                                <td>{{ expense.to_location }}</td>
+                                <td>{{ expense.travel_mode }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_expense', expense_type='travel', expense_id=expense.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this expense?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" data-reject-url="{{ url_for('reject_expense', expense_type='travel', expense_id=expense.id) }}">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending travel expenses.</p>
+                {% endif %}
+            </div>
+
+            <!-- Fuel Expenses -->
+            <div class="tab-pane fade" id="fuel">
+                {% if fuel_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="fuelTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Vehicle Type</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>KM</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in fuel_expenses %}
+                            <tr>
+                                <td>{{ expense.id }}</td>
+                                <td>{{ expense.emp_name }}</td>
+                                <td>{{ expense.department }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.vehicle_type }}</td>
+                                <td>{{ expense.from_location }}</td>
+                                <td>{{ expense.to_location }}</td>
+                                <td>{{ expense.km }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_expense', expense_type='fuel', expense_id=expense.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this expense?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" data-reject-url="{{ url_for('reject_expense', expense_type='fuel', expense_id=expense.id) }}">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending fuel expenses.</p>
+                {% endif %}
+            </div>
+
+            <!-- Food Expenses -->
+            <div class="tab-pane fade" id="food">
+                {% if food_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="foodTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Meal Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in food_expenses %}
+                            <tr>
+                                <td>{{ expense.id }}</td>
+                                <td>{{ expense.emp_name }}</td>
+                                <td>{{ expense.department }}</td>
+                                <td>{{ expense.location }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.meal_type }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_expense', expense_type='food', expense_id=expense.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this expense?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" data-reject-url="{{ url_for('reject_expense', expense_type='food', expense_id=expense.id) }}">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending food expenses.</p>
+                {% endif %}
+            </div>
+
+            <!-- Stationary Expenses -->
+            <div class="tab-pane fade" id="stationary">
+                {% if stationary_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="stationaryTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Item Category</th>
+                                <th>Items</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in stationary_expenses %}
+                            <tr>
+                                <td>{{ expense.id }}</td>
+                                <td>{{ expense.emp_name }}</td>
+                                <td>{{ expense.department }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.item_category }}</td>
+                                <td>{{ expense.items }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_expense', expense_type='stationary', expense_id=expense.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this expense?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" onclick="setRejectUrl('{{ url_for('reject_expense', expense_type='stationary', expense_id=expense.id) }}')">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending stationary expenses.</p>
+                {% endif %}
+            </div>
+
+            <!-- Hotel Expenses -->
+            <div class="tab-pane fade" id="hotel">
+                {% if hotel_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="hotelTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Hotel Name</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Room Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in hotel_expenses %}
+                            <tr>
+                                <td>{{ expense.id }}</td>
+                                <td>{{ expense.emp_name }}</td>
+                                <td>{{ expense.hotel_name }}</td>
+                                <td>{{ expense.location }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.room_type }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_expense', expense_type='hotel', expense_id=expense.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this expense?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" onclick="setRejectUrl('{{ url_for('reject_expense', expense_type='hotel', expense_id=expense.id) }}')">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending hotel expenses.</p>
+                {% endif %}
+            </div>
+
+            <!-- Medical Expenses -->
+            <div class="tab-pane fade" id="medical">
+                {% if medical_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="medicalTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Expense Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in medical_expenses %}
+                            <tr>
+                                <td>{{ expense.id }}</td>
+                                <td>{{ expense.emp_name }}</td>
+                                <td>{{ expense.location }}</td>
+                                <td>{{ expense.date.strftime('%d-%m-%Y') if expense.date else '-' }}</td>
+                                <td>{{ expense.expense_type }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_expense', expense_type='medical', expense_id=expense.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this expense?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" onclick="setRejectUrl('{{ url_for('reject_expense', expense_type='medical', expense_id=expense.id) }}')">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending medical expenses.</p>
+                {% endif %}
+            </div>
+
+            <!-- Purchases -->
+            <div class="tab-pane fade" id="purchase">
+                {% if purchases %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="purchaseTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Category</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Shop Name</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for purch in purchases %}
+                            <tr>
+                                <td>{{ purch.id }}</td>
+                                <td>{{ purch.category }}</td>
+                                <td>{{ purch.emp_name }}</td>
+                                <td>{{ purch.department }}</td>
+                                <td>{{ purch.date.strftime('%d-%m-%Y') if purch.date else '-' }}</td>
+                                <td>{{ purch.shop_name }}</td>
+                                <td>{{ purch.amount }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('approve_purchase', purchase_id=purch.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Approve this purchase?')">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal" onclick="setRejectUrl('{{ url_for('reject_purchase', purchase_id=purch.id) }}')">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No pending purchases.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-success">
+            <h5><i class="fas fa-check-circle"></i> All Caught Up!</h5>
+            <p>There are no pending expenses or purchases waiting for approval.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function setRejectUrl(url) {
+    document.getElementById('rejectForm').action = url;
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var rejectModal = document.getElementById('rejectModal');
+    rejectModal.addEventListener('show.bs.modal', function(event) {
+        var button = event.relatedTarget;
+        var rejectUrl = button.getAttribute('data-reject-url') || button.getAttribute('onclick').match(/setRejectUrl\('([^']+)'/)[1];
+        document.getElementById('rejectForm').action = rejectUrl;
+    });
+});
+</script>
+{% endblock %}
+

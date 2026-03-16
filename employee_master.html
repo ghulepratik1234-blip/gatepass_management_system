@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-user-{{ 'edit' if employee else 'plus' }}"></i> {{ 'Edit Employee' if employee else 'Employee Master' }}</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="code" class="form-label">Code</label>
+                    <input type="text" class="form-control" id="code" name="code" value="{{ employee.code if employee else '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" value="{{ employee.first_name if employee else '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="middle_name" class="form-label">Middle Name</label>
+                    <input type="text" class="form-control" id="middle_name" name="middle_name" value="{{ employee.middle_name if employee else '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" value="{{ employee.last_name if employee else '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="email" class="form-label">Email ID</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ employee.email if employee else '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="mobile" class="form-label">Mobile No</label>
+                    <input type="text" class="form-control" id="mobile" name="mobile" value="{{ employee.mobile if employee else '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="dob" class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" name="dob" value="{{ employee.dob.strftime('%Y-%m-%d') if employee and employee.dob else '' }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="doj" class="form-label">Date of Join</label>
+                    <input type="date" class="form-control" id="doj" name="doj" value="{{ employee.doj.strftime('%Y-%m-%d') if employee and employee.doj else '' }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="Active" {{ 'selected' if employee and employee.status == 'Active' else '' }}>Active</option>
+                        <option value="Inactive" {{ 'selected' if employee and employee.status == 'Inactive' else '' }}>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="gender" class="form-label">Gender</label>
+                    <select class="form-select" id="gender" name="gender">
+                        <option value="Male" {{ 'selected' if employee and employee.gender == 'Male' else '' }}>Male</option>
+                        <option value="Female" {{ 'selected' if employee and employee.gender == 'Female' else '' }}>Female</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" class="form-control" id="location" name="location" value="{{ employee.location if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="department" class="form-label">Department</label>
+                    <input type="text" class="form-control" id="department" name="department" value="{{ employee.department if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="category" class="form-label">Category</label>
+                    <input type="text" class="form-control" id="category" name="category" value="{{ employee.category if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="designation" class="form-label">Designation</label>
+                    <input type="text" class="form-control" id="designation" name="designation" value="{{ employee.designation if employee else '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="user_profile" class="form-label">User Profile</label>
+                    <input type="text" class="form-control" id="user_profile" name="user_profile" value="{{ employee.user_profile if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="week_off" class="form-label">Week Off</label>
+                    <input type="text" class="form-control" id="week_off" name="week_off" value="{{ employee.week_off if employee else 'Sunday' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="bank_ifsc" class="form-label">Bank IFSC</label>
+                    <input type="text" class="form-control" id="bank_ifsc" name="bank_ifsc" value="{{ employee.bank_ifsc if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="bank_account" class="form-label">Bank Account</label>
+                    <input type="text" class="form-control" id="bank_account" name="bank_account" value="{{ employee.bank_account if employee else '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="company" class="form-label">Company</label>
+                    <input type="text" class="form-control" id="company" name="company" value="{{ employee.company if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="grade" class="form-label">Grade</label>
+                    <input type="text" class="form-control" id="grade" name="grade" value="{{ employee.grade if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="keka_code" class="form-label">Keka Code</label>
+                    <input type="text" class="form-control" id="keka_code" name="keka_code" value="{{ employee.keka_code if employee else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="ocode" class="form-label">OCode</label>
+                    <input type="text" class="form-control" id="ocode" name="ocode" value="{{ employee.ocode if employee else '' }}">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ 'Update' if employee else 'Submit' }}</button>
+            <a href="{{ url_for('employee_list') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

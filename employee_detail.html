@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <div class="row">
+            <div class="col-md-8">
+                <h4><i class="fas fa-user"></i> Employee Profile</h4>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('employee_edit', emp_id=employee.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{{ url_for('employee_list') }}" class="btn btn-light">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <!-- Personal Information -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h5><i class="fas fa-id-card"></i> Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Employee Code:</strong></td>
+                                <td>{{ employee.code }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Full Name:</strong></td>
+                                <td>{{ employee.first_name }} {{ employee.middle_name or '' }} {{ employee.last_name or '' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ employee.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mobile:</strong></td>
+                                <td>{{ employee.mobile }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong></td>
+                                <td>{{ employee.gender }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date of Birth:</strong></td>
+                                <td>{{ employee.dob.strftime('%d-%m-%Y') if employee.dob else '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date of Joining:</strong></td>
+                                <td>{{ employee.doj.strftime('%d-%m-%Y') if employee.doj else '-' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employment Information -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h5><i class="fas fa-briefcase"></i> Employment Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td>
+                                    {% if employee.status == 'Active' %}
+                                    <span class="badge bg-success">{{ employee.status }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ employee.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Department:</strong></td>
+                                <td>{{ employee.department }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Designation:</strong></td>
+                                <td>{{ employee.designation }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Category:</strong></td>
+                                <td>{{ employee.category }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td>{{ employee.location }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Week Off:</strong></td>
+                                <td>{{ employee.week_off }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>User Profile:</strong></td>
+                                <td>{{ employee.user_profile }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company Information -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h5><i class="fas fa-building"></i> Company Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Company:</strong></td>
+                                <td>{{ employee.company }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Grade:</strong></td>
+                                <td>{{ employee.grade }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Keka Code:</strong></td>
+                                <td>{{ employee.keka_code }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Organization Code:</strong></td>
+                                <td>{{ employee.ocode }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Information -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h5><i class="fas fa-university"></i> Bank Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Bank IFSC:</strong></td>
+                                <td>{{ employee.bank_ifsc }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bank Account:</strong></td>
+                                <td>{{ employee.bank_account }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

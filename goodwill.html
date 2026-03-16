@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-gift"></i> Good Will Purchase</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="emp_name" class="form-label">Employee Name</label>
+                    <input type="text" class="form-control" id="emp_name" name="emp_name" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="department" class="form-label">Department</label>
+                    <input type="text" class="form-control" id="department" name="department">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" class="form-control" id="location" name="location">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="mobile" class="form-label">Mobile No</label>
+                    <input type="text" class="form-control" id="mobile" name="mobile">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="date" class="form-label">Date & Time</label>
+                    <input type="datetime-local" class="form-control" id="date" name="date" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="shop_name" class="form-label">Shop Name</label>
+                    <input type="text" class="form-control" id="shop_name" name="shop_name">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="gift_type" class="form-label">Gift Type</label>
+                    <select class="form-select" id="gift_type" name="gift_type">
+                        <option value="">-- Select Gift Type --</option>
+                        <option value="Festival Gift">Festival Gift</option>
+                        <option value="Employee Reward">Employee Reward</option>
+                        <option value="Client Gift">Client Gift</option>
+                        <option value="Diwali Gift">Diwali Gift</option>
+                        <option value="Other Gift">Other Gift</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="items" class="form-label">Items</label>
+                    <textarea class="form-control" id="items" name="items" rows="2"></textarea>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="amount" class="form-label">Amount (₹)</label>
+                    <input type="number" step="0.01" class="form-control" id="amount" name="amount" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="extra" class="form-label">Extra Notes</label>
+                <textarea class="form-control" id="extra" name="extra" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-info" onclick="window.print()">Print</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
